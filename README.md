@@ -1,6 +1,6 @@
-# AI Decision Support System
+# When should a document assistant say “I don’t know”?
 
-Ask questions about a collection of PDFs and text files, then check the answer against the passages it cites. This retrieval-augmented generation (RAG) project also tests where document search fails and when the system should decline to answer.
+I built a retrieval-augmented question answering system for PDFs and text files. A similarity threshold lets it decline questions when the evidence looks weak. In a 50-question test, that threshold blocked seven questions the collection couldn’t answer. It also blocked nine that it could.
 
 [Evaluation findings](FINDINGS.md) · [Reranking study](TECHNICAL_NOTE.md) · [Streamlit UI](demo/chat_demo.py) · [API routes](app/api/routes.py)
 
@@ -28,11 +28,13 @@ The [streaming route](app/api/routes.py) skips the technical document filter, re
 
 ## Run locally
 
-Use a PostgreSQL database with pgvector available and permission to enable the extension. Indexing and querying call the OpenAI API and may incur charges.
+Use a fresh PostgreSQL database with pgvector available and permission to enable the extension. Indexing and querying send content to the OpenAI API and may incur charges. The short example below uses just one [sample document](sample_doc.txt).
 
 ```bash
 git clone https://github.com/Yassinekraiem08/rag-decision-support-system
 cd rag-decision-support-system
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
@@ -45,19 +47,25 @@ EMBEDDING_MODEL=text-embedding-3-small
 LLM_MODEL=gpt-4.1-mini
 ```
 
-Put the PDFs and text files you want to index in `docs/`. The folder importer skips ingestion if the database already contains documents.
+Create the tables and start the API. Avoid `init_db.py` on an existing database because it drops tables.
 
 ```bash
 python scripts/migrate_add_domain.py
-python ingest_folder.py
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 ```
 
-Open [the local API docs](http://localhost:8000/docs) or run the UI in a second terminal from the repository root.
+In another terminal, run these commands from the repository root.
 
 ```bash
-streamlit run demo/chat_demo.py
+curl -fsS -F 'file=@sample_doc.txt' http://127.0.0.1:8000/ingest
+curl -fsS http://127.0.0.1:8000/query \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"Why does a retrieval system split documents into chunks?"}'
 ```
+
+Compare the answer with `retrieved_chunks` and check whether the cited text supports it. You can also open the [API docs](http://127.0.0.1:8000/docs) or run `.venv/bin/streamlit run demo/chat_demo.py`.
+
+For the full collection, use a separate empty database, run the migration and then run `python ingest_folder.py`. The [importer](ingest_folder.py) skips the folder if the database already has documents.
 
 ## Evaluation scripts
 
