@@ -1,57 +1,24 @@
-# Corpus Contamination Analysis — Findings
+# Do literary texts displace technical sources?
 
-**Generated:** 2026-03-13
-**Corpus:** 14 technical AI/robotics papers + 4 Gutenberg literary texts (84.5% of chunks)
+The March 13, 2026 study examined a collection of technical papers and Gutenberg texts. It asked whether literary passages appeared among the first three results for technical questions.
 
----
+## Retrieval on technical questions
 
-## The Hypothesis vs The Reality
+The [corpus analysis](../../scripts/corpus_contamination_analysis.py) compares keyword-assisted vector search with vector search alone. P@3 counts distinct expected filenames among the first three chunks and divides by three.
 
-**Hypothesis:** Gutenberg texts contaminate technical query results via keyword boost.
+| Search method | Mean P@3 | Questions with a literary result in the top three |
+| --- | ---: | ---: |
+| Hybrid search | 0.244 | 0/15 |
+| Vector search alone | 0.200 | 1/15 |
 
-**Reality (more nuanced):** The contamination effect is query-type dependent, and the keyword boost actually *helps* technical queries while *harming* common-word queries.
+A [separate domain filter experiment](../domain_filter/domain_filter_benchmark_20260313_031135.json) compared hybrid search with and without a restriction to technical documents. Both conditions achieved P@3 of 0.244 and returned no literary results in the first three slots. The sample provides little evidence about the filter's impact on broader questions.
 
----
+## Why the refusal check uses a separate score
 
-## Finding 1: Keyword Boost Helps Technical Queries
+Keyword matches can raise a hybrid ranking score even when semantic similarity is low. The analysis groups scores by filename, so the two scores for a given file may come from different chunks. To measure how much a keyword match changes a score, compare the same chunk under both scoring methods.
 
-For specific technical queries (embodied AI, tactile sensors, robotics), the keyword boost improves retrieval:
+The [query endpoint](../../../app/api/routes.py) filters the initial search to technical documents. It then checks the maximum raw cosine similarity against a [threshold of 0.43](../../../app/services/confidence.py) before generation.
 
-| Scoring | Avg P@3 | Contamination Rate |
-|---------|---------|-------------------|
-| Hybrid (vector + keyword) | **0.244** | 0.0% |
-| Vector-only | 0.200 | 6.7% |
+In the [50-question calibration run](../calibration/confidence_calibration_20260313_033034.json), the threshold blocked 7 of 10 unanswerable questions and 9 of 40 answerable questions. These counts measure the decision to proceed. The run skipped generation and cannot establish a hallucination rate.
 
-Counter-intuitive result: Hybrid scoring outperforms vector-only on technical queries (+0.044 P@3) because technical terms appear frequently in technical docs but rarely in Gutenberg texts.
-
----
-
-## Finding 2: Keyword Boost Dangerously Inflates Scores for Common-Word Queries
-
-The same boost that helps technical queries creates a critical failure for common-word queries.
-
-| Query | Hybrid Score | Raw Vector Score | Inflation |
-|-------|-------------|-----------------|-----------|
-| "What is the current price of NVIDIA stock?" | 10.40 | 0.204 | +10.20 |
-| "What is the recipe for sourdough bread?" | 8.18 | 0.226 | +7.95 |
-| "What is two plus two?" | 3.68 | 0.408 | +3.27 |
-
----
-
-## Finding 3: This Creates a Hidden Confidence Threshold Failure
-
-A naive system using hybrid scores for confidence thresholding would hallucinate on all these queries. Raw cosine similarity separates valid from unanswerable queries cleanly at threshold 0.43. Hybrid scores cannot — the ranges overlap completely.
-
----
-
-## Finding 4: 84.5% Corpus Imbalance Is the Root Cause
-
-Gutenberg files = 1,455 of 1,722 total chunks (84.5%). More chunks = more keyword matches = higher inflation. Production systems with shared knowledge bases face exactly this.
-
----
-
-## Fix Implemented
-
-Raw cosine similarity threshold (0.43) bypasses hybrid scores for confidence gating. Hallucination rate: 80% → 0%.
-
-*Standard RAG benchmarks (MS MARCO, NQ, TriviaQA) use homogeneous corpora and are blind to this failure mode.*
+[Full evaluation and methodology](../../../FINDINGS.md)

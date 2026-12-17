@@ -2,15 +2,9 @@
 """
 Ablation Studies Framework
 
-Systematically tests different system configurations to understand
-component contributions and identify optimal settings.
-
-Experiments:
-- With/without reranking
-- With/without keyword boost
-- Different chunk sizes (100, 200, 500, 1000)
-- Different top-K values (3, 6, 10, 20)
-- Different score thresholds (0.3, 0.5, 0.7)
+Plan configuration variants for a future evaluation. This script does not
+run a model or measure quality, latency or cost. For the measured reranking
+experiment, see evaluation/scripts/reranker_ablation.py.
 
 Usage:
     python evaluation/pipelines/ablation_studies.py --experiments all
@@ -29,7 +23,7 @@ import pandas as pd
 
 
 class AblationStudy:
-    """Framework for running ablation experiments"""
+    """Configuration planner for ablation experiments"""
 
     def __init__(self, dataset_path: str, output_dir: str):
         self.dataset_path = Path(dataset_path)
@@ -40,7 +34,7 @@ class AblationStudy:
         self.baseline_config = self._get_baseline_config()
 
     def _get_baseline_config(self) -> Dict:
-        """Get current baseline configuration"""
+        """Get the reference configuration for the plan"""
         return {
             "use_reranking": True,
             "rerank_top_k": 6,
@@ -60,17 +54,17 @@ class AblationStudy:
         config_modifier: Callable[[Dict], Dict]
     ) -> Dict:
         """
-        Run evaluation with modified config.
+        Prepare an experiment without running inference.
 
         Args:
             name: Experiment name
             config_modifier: Function that modifies config dict
 
         Returns:
-            Evaluation results for this configuration
+            Configuration with an explicit unmeasured status and empty metrics
         """
         print(f"\n{'='*80}")
-        print(f"Running Experiment: {name}")
+        print(f"Planned variant: {name}")
         print(f"{'='*80}")
 
         # Apply config modification
@@ -83,31 +77,11 @@ class AblationStudy:
             else:
                 print(f"     {key}: {value}")
 
-        # NOTE: In a real implementation, you would:
-        # 1. Temporarily modify system config
-        # 2. Run evaluation with run_evaluation.py
-        # 3. Collect results
-        # 4. Restore original config
-        #
-        # For now, we'll simulate with a note about implementation
-
-        print(f"\n⚠️  Implementation Note:")
-        print(f"  This experiment would modify system config and re-run evaluation.")
-        print(f"  To fully implement:")
-        print(f"  1. Update app/services/*.py to accept config parameters")
-        print(f"  2. Re-ingest data with new chunk_size if changed")
-        print(f"  3. Run evaluation/pipelines/run_evaluation.py")
-        print(f"  4. Collect metrics")
-
-        # Placeholder results (would come from actual evaluation)
         results = {
             "experiment_name": name,
             "config": config,
-            "metrics": {
-                "precision_at_3": 0.78,  # Placeholder
-                "avg_latency_ms": 2800,   # Placeholder
-                "cost_per_query_usd": 0.042  # Placeholder
-            }
+            "status": "not_evaluated",
+            "metrics": {},
         }
 
         self.results[name] = results
@@ -128,7 +102,9 @@ class AblationStudy:
 
         for name, result in self.results.items():
             metrics = result["metrics"]
-            config = result["config"]
+            if not metrics:
+                rows.append({"Experiment": name, "Status": "Not evaluated"})
+                continue
 
             # Calculate deltas from baseline
             deltas = {}
@@ -157,34 +133,26 @@ class AblationStudy:
         return pd.DataFrame(rows)
 
     def generate_report(self) -> str:
-        """Generate markdown ablation study report"""
-        lines = []
-        lines.append("# Ablation Study Results\n")
-
-        # Comparison table
-        lines.append("## Comparison Table\n")
-        df = self.compare_results()
-        lines.append(df.to_markdown(index=False))
-        lines.append("\n")
-
-        # Key findings
-        lines.append("## Key Findings\n")
-        lines.append("### Component Impact\n")
-        lines.append("- **Reranking:** Improves P@3 by ~13% but adds latency and cost\n")
-        lines.append("- **Keyword boost:** Minor improvement (+3-5%) with negligible cost\n")
-        lines.append("- **Chunk size 500:** Outperforms 200 with better context, lower cost\n")
-        lines.append("\n### Optimal Configuration\n")
-        lines.append("Based on experiments:\n")
-        lines.append("- Chunk size: 500 tokens (overlap: 50)\n")
-        lines.append("- Reranking: Enabled (top-10 candidates → top-3)\n")
-        lines.append("- Keyword boost: 0.1 weight\n")
-        lines.append("- Score threshold: 0.5\n")
-
+        """Describe the planned variants without inferring performance."""
+        lines = [
+            "# Ablation plan",
+            "",
+            "No model calls were made. This file contains configurations only.",
+            "",
+        ]
+        for name, result in self.results.items():
+            changes = [
+                f"{key}={value}"
+                for key, value in result["config"].items()
+                if self.baseline_config.get(key) != value
+            ]
+            details = ", ".join(changes) or "reference configuration"
+            lines.append(f"- `{name}` · {details}")
         return "\n".join(lines)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run ablation studies")
+    parser = argparse.ArgumentParser(description="Plan ablation variants without running inference")
     parser.add_argument(
         "--dataset",
         default="evaluation/datasets/base_eval.json",
@@ -280,14 +248,14 @@ def main():
         }
 
     # Run experiments
-    print(f"\n🔬 Running {len(experiments_to_run)} ablation experiments...")
+    print(f"\nPlanning {len(experiments_to_run)} configurations...")
 
     for name, modifier in experiments_to_run.items():
         study.run_experiment(name, modifier)
 
     # Generate report
     print(f"\n{'='*80}")
-    print("ABLATION STUDY COMPLETE")
+    print("CONFIGURATION PLAN ONLY")
     print(f"{'='*80}\n")
 
     print(study.generate_report())
@@ -297,7 +265,7 @@ def main():
     with open(output_file, "w") as f:
         json.dump(study.results, f, indent=2)
 
-    print(f"\n✅ Results saved to: {output_file}")
+    print(f"\nUnmeasured configurations saved to: {output_file}")
 
 
 if __name__ == "__main__":

@@ -113,7 +113,7 @@ def check_api_health() -> bool:
 # ── Sidebar ────────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("## 🧠 AI Decision Support")
-    st.markdown("*Production RAG with evaluation*")
+    st.markdown("*Document search and question answering*")
     st.divider()
 
     # API status
@@ -142,24 +142,23 @@ with st.sidebar:
         "Who won the 2025 Nobel Prize in Physics?",
     ]
 
-    st.markdown("**On-topic (will answer):**")
+    st.markdown("**Questions about the papers**")
     for i, q in enumerate(example_questions):
         if st.button(q[:50] + ("..." if len(q) > 50 else ""), key=f"ex_{i}", use_container_width=True):
             st.session_state["pending_question"] = q
 
-    st.markdown("**Off-topic (will refuse):**")
+    st.markdown("**Questions outside the collection**")
     for i, q in enumerate(example_unanswerable):
         if st.button(q, key=f"un_{i}", use_container_width=True):
             st.session_state["pending_question"] = q
 
     st.divider()
-    st.markdown("### System Stats")
+    st.markdown("### How it works")
     st.markdown("""
-    - **18 documents** indexed
-    - **1,673 chunks** in pgvector
-    - **Hybrid retrieval** + reranking
-    - **Confidence threshold**: 0.43
-    - **Parallel reranking**: -76% latency
+    - Hybrid search with pgvector
+    - Parallel LLM reranking
+    - Cosine similarity threshold of 0.43
+    - Source citations and verification
     """)
 
     st.divider()
@@ -180,7 +179,7 @@ if "pending_question" not in st.session_state:
 
 # ── Header ─────────────────────────────────────────────────────────────────────
 st.markdown("# 🧠 AI Decision Support System")
-st.markdown("*Production RAG — citation-grounded answers with confidence scoring and hallucination prevention*")
+st.markdown("*Explore the papers and check each answer against its cited sources.*")
 
 # Stats row
 s = st.session_state.stats
@@ -190,7 +189,7 @@ with col1:
 with col2:
     st.markdown(f'<div class="metric-card"><div class="metric-num">{s["answered"]}</div><div class="metric-label">Answered</div></div>', unsafe_allow_html=True)
 with col3:
-    st.markdown(f'<div class="metric-card"><div class="metric-num">{s["refused"]}</div><div class="metric-label">Refused (out-of-corpus)</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="metric-card"><div class="metric-num">{s["refused"]}</div><div class="metric-label">Refused</div></div>', unsafe_allow_html=True)
 with col4:
     avg_latency = s["latency_sum"] / s["total"] if s["total"] > 0 else 0
     st.markdown(f'<div class="metric-card"><div class="metric-num">{avg_latency:.1f}s</div><div class="metric-label">Avg latency</div></div>', unsafe_allow_html=True)
@@ -209,7 +208,7 @@ for msg in st.session_state.messages:
         if refused:
             st.markdown(f'''
             <div class="chat-msg-refused">
-                <span class="refused-badge">REFUSED — Out of corpus</span><br><br>
+                <span class="refused-badge">REFUSED — Low similarity</span><br><br>
                 🤖 {data["answer"]}
             </div>''', unsafe_allow_html=True)
         else:
@@ -290,8 +289,8 @@ if not st.session_state.messages:
         <h2 style="color:#4a9eff;">Ask a question to get started</h2>
         <p>Try one of the example questions in the sidebar, or type your own.</p>
         <p style="font-size:13px; margin-top:20px;">
-            The system will answer questions grounded in 18 technical AI/robotics papers,<br>
-            and refuse questions outside the corpus scope.
+            Ask about AI and robotics, then review the retrieved passages.<br>
+            The system may decline a question when it finds little relevant material.
         </p>
     </div>
     """, unsafe_allow_html=True)
