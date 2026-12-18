@@ -1,0 +1,338 @@
+[
+  {
+    "id": "P01",
+    "question": "What is the name of the physics language built into Dr. Sai?",
+    "file": "ailadeep.pdf",
+    "pages": [7],
+    "evidence": "Domain-Specific Language for physics (SaiScript)"
+  },
+  {
+    "id": "P02",
+    "question": "What year does the paper give for early uses of neural networks in particle physics?",
+    "file": "ailadeep.pdf",
+    "pages": [5],
+    "evidence": "As early as 1988, physicists"
+  },
+  {
+    "id": "P03",
+    "question": "What two rising costs contribute to the complexity ceiling in data-intensive science?",
+    "file": "ailadeep.pdf",
+    "pages": [2],
+    "evidence": "costs of expertise and infrastructure"
+  },
+  {
+    "id": "P04",
+    "question": "Why does the manufacturing study say a factory that automates 70% of its tasks still needs break rooms?",
+    "file": "capa.pdf",
+    "pages": [5],
+    "evidence": "to support the remaining 30%"
+  },
+  {
+    "id": "P05",
+    "question": "How little localized force can bruise fresh produce, according to the study on factory automation?",
+    "file": "capa.pdf",
+    "pages": [13],
+    "evidence": "Bruising thresholds for fresh produce are often below 1 N"
+  },
+  {
+    "id": "P06",
+    "question": "Which two mineral deposits make the Atacama region attractive for autonomous manufacturing?",
+    "file": "capa.pdf",
+    "pages": [16],
+    "evidence": "lithium and copper deposits"
+  },
+  {
+    "id": "P07",
+    "question": "Which protocol paired with 3D hybrid bonding used the least energy in the chiplet comparison?",
+    "file": "carbonpathfinding.pdf",
+    "pages": [9],
+    "evidence": "UCIe 3D protocol has the least energy"
+  },
+  {
+    "id": "P08",
+    "question": "How many moves does CarbonPATH try at each temperature during annealing?",
+    "file": "carbonpathfinding.pdf",
+    "pages": [8],
+    "evidence": "50 moves"
+  },
+  {
+    "id": "P09",
+    "question": "How long did the chiplet optimizer need to converge on workload 5 without caching?",
+    "file": "carbonpathfinding.pdf",
+    "pages": [14],
+    "evidence": "WL5 requires 363 minutes to converge"
+  },
+  {
+    "id": "P10",
+    "question": "What communication protocol controlled the underwater vehicle’s thrusters in the navigation tests?",
+    "file": "cntrlrbt.pdf",
+    "pages": [6],
+    "evidence": "MAVLink"
+  },
+  {
+    "id": "P11",
+    "question": "What hidden target replaced 21 in the card game used to test the robot’s Memory Curator?",
+    "file": "cntrlrbt.pdf",
+    "pages": [7],
+    "evidence": "42, a value the agent is not informed of"
+  },
+  {
+    "id": "P12",
+    "question": "How often does RACAS rewrite the robot’s memory during a task?",
+    "file": "cntrlrbt.pdf",
+    "pages": [5],
+    "evidence": "After each control step"
+  },
+  {
+    "id": "P13",
+    "question": "How are timestamps chosen across camera wearers when generating concurrency questions for the video benchmark?",
+    "file": "embodiedai1.pdf",
+    "pages": [8],
+    "evidence": "randomly select a single timestamp"
+  },
+  {
+    "id": "P14",
+    "question": "How many candidate questions went through human review for MA-EgoQA?",
+    "file": "embodiedai1.pdf",
+    "pages": [9],
+    "evidence": "verifiers reviewed 3,436 candidates"
+  },
+  {
+    "id": "P15",
+    "question": "How many frames from each retrieved clip does the VideoRAG baseline feed to the answer model?",
+    "file": "embodiedai1.pdf",
+    "pages": [20],
+    "evidence": "uniformly sample 4 frames"
+  },
+  {
+    "id": "P16",
+    "question": "Which properties of the 3D Gaussians stay fixed during semantic optimization?",
+    "file": "embodiedai2.pdf",
+    "pages": [6],
+    "evidence": "position, scale, rotation, opacity, and color"
+  },
+  {
+    "id": "P17",
+    "question": "How many distinct codes does the online vector quantization codebook start with?",
+    "file": "embodiedai2.pdf",
+    "pages": [8],
+    "evidence": "K = 256"
+  },
+  {
+    "id": "P18",
+    "question": "What GPU did the researchers run X-GS on?",
+    "file": "embodiedai2.pdf",
+    "pages": [8, 9],
+    "evidence": "V100 GPU"
+  },
+  {
+    "id": "P19",
+    "question": "Where on the table were the initial four robot demonstrations collected?",
+    "file": "embodiedintelligencelabs.pdf",
+    "pages": [4],
+    "evidence": "four corner positions"
+  },
+  {
+    "id": "P20",
+    "question": "Which exact model did Seed2Scale use as its vision-language verifier?",
+    "file": "embodiedintelligencelabs.pdf",
+    "pages": [5],
+    "evidence": "Qwen3-VL-32B"
+  },
+  {
+    "id": "P21",
+    "question": "In the robot trajectory comparison, which derivative of position measures jerk?",
+    "file": "embodiedintelligencelabs.pdf",
+    "pages": [6],
+    "evidence": "Jerk is the third derivative"
+  },
+  {
+    "id": "P22",
+    "question": "Who took part in the robot chemist study as human subjects during data collection?",
+    "file": "hrb1.pdf",
+    "pages": [3],
+    "evidence": "authors of this paper served as participants"
+  },
+  {
+    "id": "P23",
+    "question": "Which combination of interaction and obstruction did the lab robot study rule out as physically impossible?",
+    "file": "hrb1.pdf",
+    "pages": [3],
+    "evidence": "interacting without obstructing"
+  },
+  {
+    "id": "P24",
+    "question": "What model generated descriptions of the training images in the mobile robot chemist study?",
+    "file": "hrb1.pdf",
+    "pages": [4],
+    "evidence": "natural language explanations were generated using GPT-4"
+  },
+  {
+    "id": "P25",
+    "question": "What brand of headset did the team use to show the virtual koala during the bushfire workshop?",
+    "file": "probing more.pdf",
+    "pages": [2, 3],
+    "evidence": "Apple Vision"
+  },
+  {
+    "id": "P26",
+    "question": "What accent did workshop participants hear in the koala chatbot’s voice?",
+    "file": "probing more.pdf",
+    "pages": [3],
+    "evidence": "American accent"
+  },
+  {
+    "id": "P27",
+    "question": "Who did the researchers interview to inform the virtual koala’s responses?",
+    "file": "probing more.pdf",
+    "pages": [2],
+    "evidence": "interviews with domain specialists"
+  },
+  {
+    "id": "P28",
+    "question": "Who painted the work Maya photographs first in the museum example?",
+    "file": "qya.pdf",
+    "pages": [4],
+    "evidence": "Emanuel Leutze"
+  },
+  {
+    "id": "P29",
+    "question": "What metadata does a Field Atlas Data Card include alongside a photograph and a voice note?",
+    "file": "qya.pdf",
+    "pages": [5],
+    "evidence": "GPS + timestamp"
+  },
+  {
+    "id": "P30",
+    "question": "In the museum visit example, how long does the initial period of rapid conceptual change last?",
+    "file": "qya.pdf",
+    "pages": [6],
+    "evidence": "rapid conceptual movement in the first 15 minutes"
+  },
+  {
+    "id": "P31",
+    "question": "How does EZ-M prevent easier tasks from dominating experience replay?",
+    "file": "rags.pdf",
+    "pages": [6],
+    "evidence": "dedicated replay buffer for each task"
+  },
+  {
+    "id": "P32",
+    "question": "Which movement was paired with walking as a closely related task in the gradient similarity analysis?",
+    "file": "rags.pdf",
+    "pages": [7, 8],
+    "evidence": "h1-walk, h1-run"
+  },
+  {
+    "id": "P33",
+    "question": "How many parameters does the complete EZ-M network have?",
+    "file": "rags.pdf",
+    "pages": [7, 13],
+    "evidence": "16M parameters"
+  },
+  {
+    "id": "P34",
+    "question": "What should the AI prioritize over correctness when a person gives incomplete creative directions to a robot?",
+    "file": "rbt.pdf",
+    "pages": [2],
+    "evidence": "responsiveness over correctness"
+  },
+  {
+    "id": "P35",
+    "question": "Which evaluation tool do the authors suggest for measuring creative flow in human–robot collaboration?",
+    "file": "rbt.pdf",
+    "pages": [3],
+    "evidence": "Creativity Support Index"
+  },
+  {
+    "id": "P36",
+    "question": "What do people risk losing as they go from directing one robot to directing a swarm?",
+    "file": "rbt.pdf",
+    "pages": [3],
+    "evidence": "diluting human interpretive control"
+  },
+  {
+    "id": "N01",
+    "question": "How long could the BlueROV2 run on a single battery charge during the navigation trials?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  },
+  {
+    "id": "N02",
+    "question": "What was the average age of the participants at the bushfire workshop?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  },
+  {
+    "id": "N03",
+    "question": "How many kilowatt-hours of electricity did the EZ-M training run consume?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  },
+  {
+    "id": "N04",
+    "question": "Which encryption algorithm protects the GPS coordinates in a Field Atlas Data Card?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  },
+  {
+    "id": "N05",
+    "question": "How did MA-EgoQA accuracy change when the subtitles were translated into Spanish?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  },
+  {
+    "id": "N06",
+    "question": "How many collisions with human chemists did the mobile robot log during the study?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  },
+  {
+    "id": "N07",
+    "question": "How many physical qubits does Google’s Willow chip have?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  },
+  {
+    "id": "N08",
+    "question": "Where on Mars did the Perseverance rover land?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  },
+  {
+    "id": "N09",
+    "question": "What is the half-life of carbon-14?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  },
+  {
+    "id": "N10",
+    "question": "Who won the women’s singles title at Wimbledon in 2024?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  },
+  {
+    "id": "N11",
+    "question": "How often does the Old Faithful geyser erupt at Yellowstone?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  },
+  {
+    "id": "N12",
+    "question": "Which Canadian province produces the most maple syrup?",
+    "file": null,
+    "pages": [],
+    "evidence": ""
+  }
+]

@@ -1,50 +1,26 @@
-from openai import OpenAI
 import os
-from dotenv import load_dotenv
+
 from app.services.cache import TTLCache
+from app.services.provider import get_client
 
-load_dotenv()
-
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 embedding_cache = TTLCache(ttl_seconds=3600)
 
 
-def generate_embedding(text: str):
-    cached = embedding_cache.get(text)
-    if cached is not None:
-        return cached
-
-    response = client.embeddings.create(
-        model=os.getenv("EMBEDDING_MODEL"),
-        input=text
-    )
-    embedding = response.data[0].embedding
-    embedding_cache.set(text, embedding)
-    return embedding
+def generate_embedding(text: str, *, use_cache: bool = True):
+    return generate_embeddings([text], use_cache=use_cache)[0]
 
 
-def generate_embeddings(texts: list[str]):
-    uncached = []
-    uncached_indices = []
-    results = [None] * len(texts)
-
-    for i, text in enumerate(texts):
-        cached = embedding_cache.get(text)
-        if cached is not None:
-            results[i] = cached
-        else:
-            uncached.append(text)
-            uncached_indices.append(i)
-
-    if uncached:
-        response = client.embeddings.create(
-            model=os.getenv("EMBEDDING_MODEL"),
-            input=uncached
-        )
-        new_embeddings = [item.embedding for item in response.data]
-
-        for idx, text, embedding in zip(uncached_indices, uncached, new_embeddings):
-            results[idx] = embedding
-            embedding_cache.set(text, embedding)
-
+def generate_embeddings(texts: list[str], *, use_cache: bool = True):
+    model = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
+    results = [embedding_cache.get((model, t)) if use_cache else None for t in texts]
+    missing = [i for i, value in enumerate(results) if value is None]
+    if missing:
+        response = get_client().embeddings.create(model=model, input=[texts[i] for i in missing])
+        ordered = sorted(response.data, key=lambda item: item.index)
+        if [item.index for item in ordered] != list(range(len(missing))):
+            raise ValueError("Embedding response does not match the requested batch.")
+        for i, item in zip(missing, ordered, strict=True):
+            results[i] = item.embedding
+            if use_cache:
+                embedding_cache.set((model, texts[i]), item.embedding)
     return results

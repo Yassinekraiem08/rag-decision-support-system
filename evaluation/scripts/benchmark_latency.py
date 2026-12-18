@@ -1,35 +1,21 @@
 #!/usr/bin/env python3
-"""
-Latency Optimization Benchmark
-
-Measures P50/P95 latency before and after optimizations:
-  1. Parallel reranking (sequential -> concurrent LLM calls)
-  2. Query-level retrieval cache (repeated queries -> 0ms DB cost)
-
-Usage:
-    python evaluation/scripts/benchmark_latency.py
+"""Time two passes through the real /query handler. Requires an indexed database
+and makes billable provider calls. Run with python evaluation/scripts/benchmark_latency.py.
 """
 
-import sys
-import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
-
-import time
 import json
+import os
 import statistics
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import sys
+from datetime import datetime, timezone
 from pathlib import Path
-from datetime import datetime
-from openai import OpenAI
-from dotenv import load_dotenv
+from time import perf_counter
 
-from app.services.pgvector_store import search_chunks_in_db
-from app.services.reranker import rerank_chunks
-from app.services.generation import generate_answer
-from app.services.embeddings import generate_embedding
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 
-load_dotenv()
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+from app.api.routes import query_rag  # noqa: E402
+from app.schemas.query import QueryRequest  # noqa: E402
 
 TEST_QUERIES = [
     "What is embodied AI?",
@@ -37,139 +23,56 @@ TEST_QUERIES = [
     "What are the implications of embodied AI for manufacturing?",
     "How does deep learning contribute to robot path planning?",
     "What do the papers say about human-robot collaboration?",
-    "What is embodied AI?",   # Repeated — tests cache
-    "How do tactile sensors improve robot dexterity?",  # Repeated — tests cache
 ]
 
 
 def run_full_pipeline(query: str) -> dict:
-    """Run complete optimized pipeline and measure each stage."""
-    timings = {}
+    request = QueryRequest(question=query)
+    start = perf_counter()
+    result = query_rag(request)
+    return {
+        "query": query,
+        "total_ms": (perf_counter() - start) * 1000,
+        "verdict": result.verification.verdict,
+        "answered": bool(result.references),
+    }
 
-    t0 = time.time()
-    retrieved = search_chunks_in_db(query, top_k=6)
-    timings["retrieval_ms"] = (time.time() - t0) * 1000
 
-    t0 = time.time()
-    reranked = rerank_chunks(query, retrieved, top_k=3)
-    timings["reranking_ms"] = (time.time() - t0) * 1000
-
-    t0 = time.time()
-    _ = generate_answer(query, reranked)
-    timings["generation_ms"] = (time.time() - t0) * 1000
-
-    timings["total_ms"] = sum(timings.values())
-    timings["query"] = query
-    timings["cache_hit"] = timings["retrieval_ms"] < 50  # Cache hits are sub-50ms
-    return timings
+def run_pass(queries: list[str]) -> dict:
+    rows = [run_full_pipeline(query) for query in queries]
+    return {
+        "results": rows,
+        "answered": sum(row["answered"] for row in rows),
+        "median_ms": statistics.median(row["total_ms"] for row in rows),
+    }
 
 
 def main():
-    print(f"\n{'='*80}")
-    print("LATENCY OPTIMIZATION BENCHMARK")
-    print(f"{'='*80}")
-    print("Optimizations applied:")
-    print("  1. Parallel reranking — all chunk scores run concurrently")
-    print("  2. Query retrieval cache — repeated queries skip DB + embedding")
-    print(f"{'='*80}\n")
+    print("Running the query handler twice per question. Provider charges may apply.")
+    report = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "scope": "In-process query handler including refusals, excluding HTTP transport.",
+        "embedding_model": os.getenv("EMBEDDING_MODEL", "text-embedding-3-small"),
+        "llm_model": os.getenv("LLM_MODEL", "gpt-4.1-mini"),
+        "retrieval_min_score": float(os.getenv("RETRIEVAL_MIN_SCORE", "0.5")),
+    }
+    for name in ("first_pass", "repeat_pass"):
+        run = run_pass(TEST_QUERIES)
+        report[name] = run
+        print(
+            f"{name}: median {run['median_ms']:.0f} ms, {run['answered']}/{len(TEST_QUERIES)} answered"
+        )
+    print(
+        "Both passes query PostgreSQL. Repeated prompts may reuse embeddings. "
+        "Timing alone cannot identify cache hits or establish a speedup."
+    )
 
-    results = []
-
-    for i, query in enumerate(TEST_QUERIES, 1):
-        label = " [REPEAT - cache test]" if i > 5 else ""
-        print(f"[{i}/{len(TEST_QUERIES)}] {query[:60]}...{label}")
-        result = run_full_pipeline(query)
-        results.append(result)
-
-        cache_tag = "⚡ CACHE HIT" if result["cache_hit"] else ""
-        print(f"  Retrieval:  {result['retrieval_ms']:7.0f}ms {cache_tag}")
-        print(f"  Reranking:  {result['reranking_ms']:7.0f}ms")
-        print(f"  Generation: {result['generation_ms']:7.0f}ms")
-        print(f"  TOTAL:      {result['total_ms']:7.0f}ms\n")
-
-    # Split cache hits vs misses
-    misses = [r for r in results if not r["cache_hit"]]
-    hits = [r for r in results if r["cache_hit"]]
-
-    def stats(vals):
-        if not vals:
-            return {}
-        return {
-            "avg": statistics.mean(vals),
-            "p50": statistics.median(vals),
-            "p95": sorted(vals)[max(0, int(len(vals) * 0.95) - 1)]
-        }
-
-    total_vals = [r["total_ms"] for r in misses]
-    rerank_vals = [r["reranking_ms"] for r in misses]
-    retrieval_vals_miss = [r["retrieval_ms"] for r in misses]
-    retrieval_vals_hit = [r["retrieval_ms"] for r in hits] if hits else []
-
-    print(f"{'='*80}")
-    print("BENCHMARK RESULTS")
-    print(f"{'='*80}")
-
-    if misses:
-        ts = stats(total_vals)
-        rs = stats(rerank_vals)
-        print(f"\nCache Miss Queries ({len(misses)} queries):")
-        print(f"  Total   — Avg: {ts['avg']:.0f}ms | P50: {ts['p50']:.0f}ms | P95: {ts['p95']:.0f}ms")
-        print(f"  Rerank  — Avg: {rs['avg']:.0f}ms | P50: {rs['p50']:.0f}ms | P95: {rs['p95']:.0f}ms")
-        print(f"  Retrieval (DB) — Avg: {stats(retrieval_vals_miss)['avg']:.0f}ms")
-
-    if hits:
-        hs = stats(retrieval_vals_hit)
-        total_hit_vals = [r["total_ms"] for r in hits]
-        print(f"\nCache Hit Queries ({len(hits)} queries — repeated):")
-        print(f"  Retrieval — Avg: {hs['avg']:.0f}ms  (was ~{stats(retrieval_vals_miss)['avg']:.0f}ms → {hs['avg']:.0f}ms)")
-        print(f"  Total     — Avg: {stats(total_hit_vals)['avg']:.0f}ms")
-
-    print(f"\n{'='*80}")
-    print("OPTIMIZATION IMPACT SUMMARY")
-    print(f"{'='*80}")
-
-    if misses:
-        baseline_rerank = stats(rerank_vals)["avg"]
-        print(f"\n1. Parallel Reranking:")
-        print(f"   Before (sequential): ~{len(TEST_QUERIES[:5])} × ~600ms = ~{len(TEST_QUERIES[:5])*600:.0f}ms")
-        print(f"   After  (parallel):   {baseline_rerank:.0f}ms (all chunks scored concurrently)")
-        estimated_sequential = baseline_rerank * 6 / max(1, min(6, baseline_rerank / 600))
-        savings_rerank = max(0, estimated_sequential - baseline_rerank)
-
-    if hits:
-        miss_retrieval = stats(retrieval_vals_miss)["avg"]
-        hit_retrieval = stats(retrieval_vals_hit)["avg"]
-        savings_cache = miss_retrieval - hit_retrieval
-        print(f"\n2. Query Retrieval Cache:")
-        print(f"   Before (cache miss): {miss_retrieval:.0f}ms retrieval")
-        print(f"   After  (cache hit):  {hit_retrieval:.0f}ms retrieval")
-        print(f"   Savings per repeated query: ~{savings_cache:.0f}ms")
-
-    print(f"{'='*80}\n")
-
-    # Save results
-    output_dir = Path("evaluation/results/benchmarks")
+    output_dir = ROOT / "evaluation" / "results" / "benchmarks"
     output_dir.mkdir(parents=True, exist_ok=True)
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_file = output_dir / f"latency_benchmark_{timestamp}.json"
-
-    with open(output_file, "w") as f:
-        json.dump({
-            "timestamp": datetime.now().isoformat(),
-            "optimizations": ["parallel_reranking", "retrieval_cache"],
-            "cache_miss_results": misses,
-            "cache_hit_results": hits,
-            "summary": {
-                "avg_total_ms_miss": stats(total_vals).get("avg"),
-                "p95_total_ms_miss": stats(total_vals).get("p95"),
-                "avg_reranking_ms": stats(rerank_vals).get("avg"),
-                "avg_retrieval_ms_miss": stats(retrieval_vals_miss).get("avg"),
-                "avg_retrieval_ms_hit": stats(retrieval_vals_hit).get("avg") if hits else None,
-            }
-        }, f, indent=2)
-
-    print(f"✅ Benchmark saved to: {output_file}")
-    return results
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
+    output = output_dir / f"handler_latency_{stamp}.json"
+    output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"Saved {output}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,14 @@
+[
+  {"key":"racas","file":"cntrlrbt.pdf","title":"RACAS: Controlling Diverse Robots With a Single Agentic System","authors":"Dylan R. Ashley et al.","topic":"Robotics","pages":9,"arxiv":"2603.05621v1"},
+  {"key":"carbon","file":"carbonpathfinding.pdf","title":"CarbonPATH: Carbon-aware pathfinding and architecture optimization for chiplet-based AI systems","authors":"Chetan Choppali Sudarshan et al.","topic":"Hardware","pages":16,"arxiv":"2603.03878v1"},
+  {"key":"ego","file":"embodiedai1.pdf","title":"MA-EgoQA: Question Answering over Egocentric Videos from Multiple Embodied Agents","authors":"Kangsan Kim et al.","topic":"Computer vision","pages":34,"arxiv":"2603.09827v1"},
+  {"key":"scale","file":"rags.pdf","title":"Scaling Tasks, Not Samples: Mastering Humanoid Control through Multi-Task Model-Based Reinforcement Learning","authors":"Shaohuai Liu et al.","topic":"Robotics","pages":13,"arxiv":"2603.01452v1"},
+  {"key":"lab","file":"hrb1.pdf","title":"Human-Aware Robot Behaviour in Self-Driving Labs","authors":"Satheeshkumar Veeramani et al.","topic":"Robotics","pages":5,"arxiv":"2603.08420v1"},
+  {"key":"seed","file":"embodiedintelligencelabs.pdf","title":"Seed2Scale: A Self-Evolving Data Engine for Embodied AI via Small to Large Model Synergy and Multimodal Evaluation","authors":"Cong Tai et al.","topic":"Robotics","pages":8,"arxiv":"2603.08260v1"},
+  {"key":"quadrant","file":"qya.pdf","title":"The Empty Quadrant: AI Teammates for Embodied Field Learning","authors":"Hyein Kim and Sung Park","topic":"Interaction","pages":9},
+  {"key":"labs","file":"ailadeep.pdf","title":"AI Agents, Language, Deep Learning and the Next Revolution in Science","authors":"Ke Li et al.","topic":"Science","pages":9},
+  {"key":"machine","file":"capa.pdf","title":"Capability Thresholds and Manufacturing Topology: How Embodied Intelligence Triggers Phase Transitions in Economic Geography","authors":"Xinmin Fang","topic":"Economics","pages":20,"arxiv":"2603.04457v1"},
+  {"key":"render","file":"embodiedai2.pdf","title":"X-GS: An Extensible Open Framework Unifying 3DGS Architectures with Downstream Multimodal Models","authors":"Yueen Ma and Irwin King","topic":"Computer vision","pages":13,"arxiv":"2603.09632v1"},
+  {"key":"hci","file":"probing more.pdf","title":"Probing More-Than-Human Representation in Crisis Resilience Planning: An HCI Researcher Perspective","authors":"Tram Thi Minh Tran","topic":"Interaction","pages":7,"arxiv":"2603.02514v1"},
+  {"key":"creative","file":"rbt.pdf","title":"Directing the Robot: Scaffolding Creative Human–AI–Robot Interaction","authors":"Jordan Aiko Deja et al.","topic":"Interaction","pages":4,"arxiv":"2603.07748v1"}
+]

@@ -1,173 +1,97 @@
+import math
+import os
 from concurrent.futures import ThreadPoolExecutor
-from sqlalchemy import select, delete
+from itertools import batched
+
+from sqlalchemy import delete, func, select
+
 from app.core.database import SessionLocal
 from app.models.chunk import Chunk
 from app.models.document import Document
 from app.services.embeddings import generate_embedding, generate_embeddings
-from app.services.cache import TTLCache
-import logging
-import os
-
-logger = logging.getLogger(__name__)
-
-# Cache full retrieval results to eliminate redundant DB+embedding calls for repeated queries
-_retrieval_cache = TTLCache(ttl_seconds=600)
-
-
-def batched(items, batch_size=100):
-    for i in range(0, len(items), batch_size):
-        yield items[i:i + batch_size]
 
 
 def clear_database():
-    db = SessionLocal()
-    try:
+    with SessionLocal.begin() as db:
         db.execute(delete(Chunk))
         db.execute(delete(Document))
-        db.commit()
-    finally:
-        db.close()
 
 
 def store_document_chunks(filename: str, chunks: list[str], domain: str = "technical"):
-    db = SessionLocal()
+    """Replace a document and its chunks together, even under concurrent uploads."""
+    if not chunks or any(not chunk.strip() for chunk in chunks):
+        raise ValueError("A document must contain non-empty passages.")
 
-    try:
-        existing = db.query(Document).filter_by(filename=filename).first()
+    # Never hold a database connection or write lock while waiting on a provider.
+    batches = [list(batch) for batch in batched(chunks, 100)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        vectors = [vector for batch in pool.map(generate_embeddings, batches) for vector in batch]
 
-        if existing:
-            db.query(Chunk).filter_by(document_id=existing.id).delete()
-            db.delete(existing)
-            db.commit()
+    with SessionLocal.begin() as db:
+        # Serializes even two first uploads where no document exists to lock.
+        db.execute(select(func.pg_advisory_xact_lock(func.hashtext(filename))))
+        old_ids = select(Document.id).where(Document.filename == filename)
+        db.execute(delete(Chunk).where(Chunk.document_id.in_(old_ids)))
+        db.execute(delete(Document).where(Document.filename == filename))
 
         document = Document(filename=filename, domain=domain)
         db.add(document)
-        db.commit()
-        db.refresh(document)
-
-        chunk_batches = list(batched(chunks, batch_size=100))
-
-        with ThreadPoolExecutor(max_workers=4) as executor:
-            futures = [executor.submit(generate_embeddings, batch) for batch in chunk_batches]
-
-            for chunk_batch, future in zip(chunk_batches, futures):
-                embeddings = future.result()
-
-                for chunk, embedding in zip(chunk_batch, embeddings):
-                    db_chunk = Chunk(
-                        document_id=document.id,
-                        content=chunk,
-                        embedding=embedding
-                    )
-                    db.add(db_chunk)
-
-        db.commit()
-    finally:
-        db.close()
-
-
-def get_max_vector_score(query: str) -> float:
-    """
-    Returns the best raw cosine similarity score for a query (no keyword boost).
-    Used for hallucination prevention — keyword boost inflates scores for
-    off-topic queries that happen to share common words with large documents.
-    """
-    db = SessionLocal()
-    try:
-        query_embedding = generate_embedding(query)
-        stmt = (
-            select(Chunk.embedding.cosine_distance(query_embedding).label("distance"))
-            .order_by(Chunk.embedding.cosine_distance(query_embedding))
-            .limit(1)
+        db.flush()
+        db.add_all(
+            Chunk(document_id=document.id, content=chunk, embedding=vector)
+            for chunk, vector in zip(chunks, vectors, strict=True)
         )
-        row = db.execute(stmt).first()
-        if row is None:
-            return 0.0
-        return 1 - float(row.distance)
-    finally:
-        db.close()
 
 
-def search_chunks_in_db(query: str, top_k: int = 4, min_score: float = None, use_cache: bool = True, domain_filter: str | None = None):
-    """
-    Search for relevant chunks in the database with optional score filtering.
+def _nearest(query: str, limit: int, domain_filter: str | None, use_cache: bool):
+    # Cache embeddings only. A second process can replace the corpus at any time.
+    vector = generate_embedding(query, use_cache=use_cache)
+    distance = Chunk.embedding.cosine_distance(vector)
+    stmt = (
+        select(Chunk.content, Document.filename, distance.label("distance"))
+        .join(Document, Chunk.document_id == Document.id)
+        .order_by(distance, Chunk.id)
+        .limit(limit)
+    )
+    if domain_filter is not None:
+        stmt = stmt.where(Document.domain == domain_filter)
+    with SessionLocal() as db:
+        return db.execute(stmt).all()
 
-    Args:
-        query: The search query
-        top_k: Number of top results to return
-        min_score: Minimum score threshold (default from env or 0.5)
-        domain_filter: If set, restrict retrieval to documents with this domain tag
-                       ('technical' or 'literary'). Prevents corpus contamination.
 
-    Returns:
-        List of tuples (content, filename, score)
+def get_max_vector_score(query: str, domain_filter: str | None = None) -> float:
+    """Return raw cosine similarity for standalone calibration experiments."""
+    rows = _nearest(query, 1, domain_filter, use_cache=True)
+    if not rows or not math.isfinite(rows[0].distance):
+        return 0.0
+    return 1 - float(rows[0].distance)
+
+
+def search_chunks_in_db(
+    query: str,
+    top_k: int = 4,
+    min_score: float | None = None,
+    use_cache: bool = True,
+    domain_filter: str | None = None,
+    *,
+    min_cosine: float | None = None,
+) -> list[tuple[str, str, float]]:
+    """Gate each candidate on raw cosine before the historical keyword boost.
+
+    The API sets min_cosine. Evaluation scripts can still run ungated searches.
     """
     if min_score is None:
         min_score = float(os.getenv("RETRIEVAL_MIN_SCORE", "0.5"))
 
-    # Check retrieval cache before hitting DB
-    cache_key = f"{query}::{top_k}::{min_score}::{domain_filter}"
-    if use_cache:
-        cached = _retrieval_cache.get(cache_key)
-        if cached is not None:
-            logger.info(f"Retrieval cache hit for query: {query[:50]}")
-            return cached
-
-    db = SessionLocal()
-
-    try:
-        query_embedding = generate_embedding(query)
-
-        stmt = (
-            select(
-                Chunk.content,
-                Document.filename,
-                Chunk.embedding.cosine_distance(query_embedding).label("distance")
-            )
-            .join(Document, Chunk.document_id == Document.id)
-            .order_by(Chunk.embedding.cosine_distance(query_embedding))
-            .limit(10)
-        )
-
-        if domain_filter is not None:
-            stmt = stmt.where(Document.domain == domain_filter)
-
-        rows = db.execute(stmt).all()
-
-        keywords = query.lower().split()
-        results = []
-
-        for content, filename, distance in rows:
-            vector_score = 1 - float(distance)
-
-            keyword_score = sum(
-                content.lower().count(word)
-                for word in keywords
-            )
-
-            final_score = vector_score + (0.1 * keyword_score)
-
-            results.append((content, filename, final_score))
-
-        results.sort(key=lambda x: x[2], reverse=True)
-
-        # Apply score threshold filtering
-        filtered = [r for r in results if r[2] >= min_score]
-
-        # Log if chunks were filtered
-        if len(filtered) < len(results):
-            logger.info(f"Filtered {len(results) - len(filtered)} chunks below min_score={min_score}")
-
-        # Handle edge case: if too few chunks pass threshold, return what we have
-        if len(filtered) < top_k:
-            logger.warning(f"Only {len(filtered)}/{top_k} chunks passed min_score={min_score}. Returning available chunks.")
-            result = filtered
-        else:
-            result = filtered[:top_k]
-
-        if use_cache:
-            _retrieval_cache.set(cache_key, result)
-
-        return result
-    finally:
-        db.close()
+    keywords = query.lower().split()
+    results = []
+    for content, filename, distance in _nearest(query, max(10, top_k), domain_filter, use_cache):
+        cosine = 1 - float(distance)
+        if not math.isfinite(cosine) or (min_cosine is not None and cosine < min_cosine):
+            continue
+        lowered = content.lower()
+        score = cosine + 0.1 * sum(lowered.count(word) for word in keywords)
+        if score >= min_score:
+            results.append((content, filename, score))
+    results.sort(key=lambda item: item[2], reverse=True)
+    return results[:top_k]

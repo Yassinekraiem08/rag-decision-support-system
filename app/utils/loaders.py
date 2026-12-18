@@ -1,6 +1,6 @@
 from fastapi import UploadFile
+from fastapi.concurrency import run_in_threadpool
 from pypdf import PdfReader
-import os
 
 
 def clean_text(text: str) -> str:
@@ -12,16 +12,12 @@ def load_text_file(file_path: str) -> str:
         return clean_text(file.read())
 
 
+def _pdf_text(reader: PdfReader) -> str:
+    return clean_text("\n".join(page.extract_text() or "" for page in reader.pages))
+
+
 def load_pdf_file(file_path: str) -> str:
-    reader = PdfReader(file_path)
-    text = ""
-
-    for page in reader.pages:
-        page_text = page.extract_text()
-        if page_text:
-            text += page_text + "\n"
-
-    return clean_text(text)
+    return _pdf_text(PdfReader(file_path))
 
 
 async def load_uploaded_text_file(file: UploadFile) -> str:
@@ -30,21 +26,5 @@ async def load_uploaded_text_file(file: UploadFile) -> str:
 
 
 async def load_uploaded_pdf_file(file: UploadFile) -> str:
-    content = await file.read()
-
-    temp_path = "temp_upload.pdf"
-    with open(temp_path, "wb") as temp_file:
-        temp_file.write(content)
-
-    reader = PdfReader(temp_path)
-    text = ""
-
-    for page in reader.pages:
-        page_text = page.extract_text()
-        if page_text:
-            text += page_text + "\n"
-
-    if os.path.exists(temp_path):
-        os.remove(temp_path)
-
-    return clean_text(text)
+    # Each upload already owns a separate seekable file.
+    return await run_in_threadpool(lambda: _pdf_text(PdfReader(file.file)))

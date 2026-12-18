@@ -22,3 +22,12 @@ htmlcov/
 dist/
 build/
 *.egg-info/
+
+# Research demo
+node_modules/
+.next/
+*.tsbuildinfo
+web/next-env.d.ts
+web/lib/index.json
+.vercel/
+web/public/pages/

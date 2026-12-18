@@ -1,0 +1,1353 @@
+{
+  "corpusSha256": "ed220106f297b266830b2f5cfa5da3eea8096b03bbf851984ac51968d9ddc06e",
+  "labelsSha256": "426478568ddbbe5f84af8ecf8258e54625d3d788cef6ee4b860ce725a45117d9",
+  "passages": 879,
+  "metrics": {
+    "answerable": 36,
+    "negative": 12,
+    "bm25": {
+      "firstPaper": 36,
+      "top3Paper": 36,
+      "firstPage": 26,
+      "top3Page": 30,
+      "blocked": 8,
+      "falseRefusals": 2,
+      "top3PageAfterGate": 28
+    },
+    "context": {
+      "firstPaper": 36,
+      "top3Paper": 36,
+      "firstPage": 26,
+      "top3Page": 31,
+      "blocked": 8,
+      "falseRefusals": 2,
+      "top3PageAfterGate": 29
+    }
+  },
+  "rows": [
+    {
+      "id": "P01",
+      "question": "What is the name of the physics language built into Dr. Sai?",
+      "file": "ailadeep.pdf",
+      "pages": [
+        7
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "labs-7-1",
+          "labs-1-1",
+          "labs-8-0"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "labs-7-1",
+          "labs-1-1",
+          "labs-8-0"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P02",
+      "question": "What year does the paper give for early uses of neural networks in particle physics?",
+      "file": "ailadeep.pdf",
+      "pages": [
+        5
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "labs-5-2",
+          "labs-5-1",
+          "labs-1-4"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "labs-5-2",
+          "labs-1-4",
+          "lab-5-7"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P03",
+      "question": "What two rising costs contribute to the complexity ceiling in data-intensive science?",
+      "file": "ailadeep.pdf",
+      "pages": [
+        2
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 0,
+        "returned": [
+          "labs-1-4",
+          "labs-1-3",
+          "labs-8-1"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 3,
+        "returned": [
+          "labs-1-4",
+          "labs-8-1",
+          "labs-2-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P04",
+      "question": "Why does the manufacturing study say a factory that automates 70% of its tasks still needs break rooms?",
+      "file": "capa.pdf",
+      "pages": [
+        5
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "machine-5-1",
+          "machine-1-1",
+          "machine-3-4"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "machine-5-1",
+          "machine-1-1",
+          "machine-11-1"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P05",
+      "question": "How little localized force can bruise fresh produce, according to the study on factory automation?",
+      "file": "capa.pdf",
+      "pages": [
+        13
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "machine-13-1",
+          "machine-5-1",
+          "machine-12-5"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "machine-13-1",
+          "machine-5-1",
+          "machine-12-5"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P06",
+      "question": "Which two mineral deposits make the Atacama region attractive for autonomous manufacturing?",
+      "file": "capa.pdf",
+      "pages": [
+        16
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "machine-16-1",
+          "machine-16-2",
+          "machine-16-0"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "machine-16-1",
+          "machine-7-3",
+          "machine-17-4"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P07",
+      "question": "Which protocol paired with 3D hybrid bonding used the least energy in the chiplet comparison?",
+      "file": "carbonpathfinding.pdf",
+      "pages": [
+        9
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "carbon-9-2",
+          "carbon-9-4",
+          "carbon-6-7"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "carbon-9-2",
+          "carbon-6-7",
+          "carbon-13-9"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P08",
+      "question": "How many moves does CarbonPATH try at each temperature during annealing?",
+      "file": "carbonpathfinding.pdf",
+      "pages": [
+        8
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 0,
+        "returned": [
+          "carbon-7-0",
+          "carbon-6-5",
+          "carbon-1-2"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 0,
+        "returned": [
+          "carbon-7-0",
+          "carbon-6-5",
+          "carbon-1-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P09",
+      "question": "How long did the chiplet optimizer need to converge on workload 5 without caching?",
+      "file": "carbonpathfinding.pdf",
+      "pages": [
+        14
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "carbon-14-3",
+          "carbon-14-4",
+          "carbon-3-6"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "carbon-14-3",
+          "carbon-3-6",
+          "carbon-13-9"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P10",
+      "question": "What communication protocol controlled the underwater vehicle’s thrusters in the navigation tests?",
+      "file": "cntrlrbt.pdf",
+      "pages": [
+        6
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "racas-6-2",
+          "racas-1-1",
+          "racas-2-3"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "racas-6-2",
+          "racas-1-1",
+          "racas-2-3"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P11",
+      "question": "What hidden target replaced 21 in the card game used to test the robot’s Memory Curator?",
+      "file": "cntrlrbt.pdf",
+      "pages": [
+        7
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "racas-7-6",
+          "racas-8-0",
+          "racas-4-3"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "racas-7-6",
+          "racas-8-0",
+          "racas-4-3"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P12",
+      "question": "How often does RACAS rewrite the robot’s memory during a task?",
+      "file": "cntrlrbt.pdf",
+      "pages": [
+        5
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 3,
+        "returned": [
+          "racas-1-1",
+          "racas-7-2",
+          "racas-5-1"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "racas-5-1",
+          "racas-1-1",
+          "racas-7-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P13",
+      "question": "How are timestamps chosen across camera wearers when generating concurrency questions for the video benchmark?",
+      "file": "embodiedai1.pdf",
+      "pages": [
+        8
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "ego-8-2",
+          "ego-8-1",
+          "ego-5-0"
+        ],
+        "pass": false
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "ego-8-2",
+          "ego-5-0",
+          "ego-7-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P14",
+      "question": "How many candidate questions went through human review for MA-EgoQA?",
+      "file": "embodiedai1.pdf",
+      "pages": [
+        9
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "ego-9-3",
+          "ego-7-1",
+          "ego-9-4"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 2,
+        "returned": [
+          "ego-7-1",
+          "ego-9-3",
+          "ego-3-0"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P15",
+      "question": "How many frames from each retrieved clip does the VideoRAG baseline feed to the answer model?",
+      "file": "embodiedai1.pdf",
+      "pages": [
+        20
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "ego-20-1",
+          "ego-11-2",
+          "ego-11-3"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "ego-20-1",
+          "ego-11-2",
+          "ego-12-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P16",
+      "question": "Which properties of the 3D Gaussians stay fixed during semantic optimization?",
+      "file": "embodiedai2.pdf",
+      "pages": [
+        6
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "render-6-3",
+          "render-4-2",
+          "render-8-4"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "render-6-3",
+          "render-4-2",
+          "render-8-4"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P17",
+      "question": "How many distinct codes does the online vector quantization codebook start with?",
+      "file": "embodiedai2.pdf",
+      "pages": [
+        8
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 0,
+        "returned": [
+          "render-5-0",
+          "render-5-1",
+          "render-11-3"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 0,
+        "returned": [
+          "render-5-0",
+          "render-11-3",
+          "render-4-0"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P18",
+      "question": "What GPU did the researchers run X-GS on?",
+      "file": "embodiedai2.pdf",
+      "pages": [
+        8,
+        9
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "render-8-5",
+          "render-8-1",
+          "lab-3-2"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "render-8-5",
+          "hci-2-0",
+          "lab-3-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P19",
+      "question": "Where on the table were the initial four robot demonstrations collected?",
+      "file": "embodiedintelligencelabs.pdf",
+      "pages": [
+        4
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 0,
+        "returned": [
+          "seed-2-6",
+          "lab-3-3",
+          "seed-1-1"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 0,
+        "returned": [
+          "seed-2-6",
+          "seed-5-4",
+          "lab-3-3"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P20",
+      "question": "Which exact model did Seed2Scale use as its vision-language verifier?",
+      "file": "embodiedintelligencelabs.pdf",
+      "pages": [
+        5
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 0,
+        "returned": [
+          "seed-1-3",
+          "seed-3-3",
+          "seed-1-1"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 0,
+        "returned": [
+          "seed-3-3",
+          "seed-4-1",
+          "seed-1-3"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P21",
+      "question": "In the robot trajectory comparison, which derivative of position measures jerk?",
+      "file": "embodiedintelligencelabs.pdf",
+      "pages": [
+        6
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "seed-6-4",
+          "seed-6-3",
+          "seed-6-5"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "seed-6-4",
+          "seed-7-0",
+          "lab-4-3"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P22",
+      "question": "Who took part in the robot chemist study as human subjects during data collection?",
+      "file": "hrb1.pdf",
+      "pages": [
+        3
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "lab-3-3",
+          "lab-3-2",
+          "lab-3-1"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "lab-3-3",
+          "lab-4-7",
+          "lab-1-4"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P23",
+      "question": "Which combination of interaction and obstruction did the lab robot study rule out as physically impossible?",
+      "file": "hrb1.pdf",
+      "pages": [
+        3
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "lab-3-4",
+          "lab-4-3",
+          "lab-3-3"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "lab-3-4",
+          "lab-4-3",
+          "lab-2-8"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P24",
+      "question": "What model generated descriptions of the training images in the mobile robot chemist study?",
+      "file": "hrb1.pdf",
+      "pages": [
+        4
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 2,
+        "returned": [
+          "lab-3-2",
+          "lab-4-0",
+          "lab-3-3"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 0,
+        "returned": [
+          "lab-3-2",
+          "lab-5-1",
+          "lab-1-1"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P25",
+      "question": "What brand of headset did the team use to show the virtual koala during the bushfire workshop?",
+      "file": "probing more.pdf",
+      "pages": [
+        2,
+        3
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "hci-3-0",
+          "hci-2-5",
+          "hci-2-1"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "hci-3-0",
+          "hci-2-5",
+          "hci-4-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P26",
+      "question": "What accent did workshop participants hear in the koala chatbot’s voice?",
+      "file": "probing more.pdf",
+      "pages": [
+        3
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "hci-3-2",
+          "hci-2-5",
+          "hci-3-0"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "hci-3-2",
+          "hci-2-5",
+          "hci-4-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P27",
+      "question": "Who did the researchers interview to inform the virtual koala’s responses?",
+      "file": "probing more.pdf",
+      "pages": [
+        2
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "hci-2-6",
+          "hci-2-5",
+          "hci-3-0"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "hci-2-6",
+          "hci-3-2",
+          "scale-10-5"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P28",
+      "question": "Who painted the work Maya photographs first in the museum example?",
+      "file": "qya.pdf",
+      "pages": [
+        4
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 2,
+        "returned": [
+          "quadrant-5-2",
+          "quadrant-4-2",
+          "quadrant-5-1"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 2,
+        "returned": [
+          "quadrant-5-2",
+          "quadrant-4-2",
+          "quadrant-6-0"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P29",
+      "question": "What metadata does a Field Atlas Data Card include alongside a photograph and a voice note?",
+      "file": "qya.pdf",
+      "pages": [
+        5
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 0,
+        "returned": [
+          "quadrant-4-1",
+          "quadrant-4-2",
+          "quadrant-6-3"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 3,
+        "returned": [
+          "quadrant-4-1",
+          "quadrant-6-3",
+          "quadrant-5-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P30",
+      "question": "In the museum visit example, how long does the initial period of rapid conceptual change last?",
+      "file": "qya.pdf",
+      "pages": [
+        6
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "quadrant-6-0",
+          "quadrant-5-4",
+          "quadrant-2-2"
+        ],
+        "pass": false
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "quadrant-6-0",
+          "quadrant-2-2",
+          "quadrant-5-4"
+        ],
+        "pass": false
+      }
+    },
+    {
+      "id": "P31",
+      "question": "How does EZ-M prevent easier tasks from dominating experience replay?",
+      "file": "rags.pdf",
+      "pages": [
+        6
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "scale-6-0",
+          "scale-6-6",
+          "scale-8-3"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "scale-6-0",
+          "scale-8-3",
+          "scale-4-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P32",
+      "question": "Which movement was paired with walking as a closely related task in the gradient similarity analysis?",
+      "file": "rags.pdf",
+      "pages": [
+        7,
+        8
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "scale-7-4",
+          "scale-8-1",
+          "scale-8-0"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "scale-7-4",
+          "scale-8-1",
+          "scale-6-1"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P33",
+      "question": "How many parameters does the complete EZ-M network have?",
+      "file": "rags.pdf",
+      "pages": [
+        7,
+        13
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "scale-13-1",
+          "scale-5-4",
+          "scale-5-5"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "scale-13-1",
+          "scale-5-4",
+          "machine-9-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P34",
+      "question": "What should the AI prioritize over correctness when a person gives incomplete creative directions to a robot?",
+      "file": "rbt.pdf",
+      "pages": [
+        2
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 3,
+        "returned": [
+          "creative-3-2",
+          "creative-1-4",
+          "creative-2-9"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 3,
+        "returned": [
+          "creative-1-4",
+          "creative-3-2",
+          "creative-2-8"
+        ],
+        "pass": false
+      }
+    },
+    {
+      "id": "P35",
+      "question": "Which evaluation tool do the authors suggest for measuring creative flow in human–robot collaboration?",
+      "file": "rbt.pdf",
+      "pages": [
+        3
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "creative-3-2",
+          "creative-2-3",
+          "creative-2-4"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "creative-3-2",
+          "creative-2-1",
+          "creative-4-3"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "P36",
+      "question": "What do people risk losing as they go from directing one robot to directing a swarm?",
+      "file": "rbt.pdf",
+      "pages": [
+        3
+      ],
+      "bm25": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "creative-3-4",
+          "creative-4-5",
+          "ego-29-2"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 1,
+        "pageRank": 1,
+        "returned": [
+          "creative-3-4",
+          "creative-4-5",
+          "creative-2-0"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "N01",
+      "question": "How long could the BlueROV2 run on a single battery charge during the navigation trials?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "racas-6-5",
+          "lab-4-6",
+          "ego-9-1"
+        ],
+        "pass": false
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "racas-6-5",
+          "racas-4-4",
+          "lab-4-6"
+        ],
+        "pass": false
+      }
+    },
+    {
+      "id": "N02",
+      "question": "What was the average age of the participants at the bushfire workshop?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "hci-2-4",
+          "hci-2-5",
+          "hci-2-1"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "hci-2-4",
+          "hci-4-2",
+          "hci-5-4"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "N03",
+      "question": "How many kilowatt-hours of electricity did the EZ-M training run consume?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "machine-11-2",
+          "scale-8-1",
+          "scale-8-0"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "machine-11-2",
+          "lab-4-0",
+          "scale-8-1"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "N04",
+      "question": "Which encryption algorithm protects the GPS coordinates in a Field Atlas Data Card?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "quadrant-6-3",
+          "quadrant-5-0",
+          "quadrant-6-2"
+        ],
+        "pass": false
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "quadrant-6-3",
+          "quadrant-5-0",
+          "quadrant-1-0"
+        ],
+        "pass": false
+      }
+    },
+    {
+      "id": "N05",
+      "question": "How did MA-EgoQA accuracy change when the subtitles were translated into Spanish?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "ego-19-2",
+          "ego-12-1",
+          "ego-28-0"
+        ],
+        "pass": false
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "ego-19-2",
+          "ego-12-1",
+          "ego-28-0"
+        ],
+        "pass": false
+      }
+    },
+    {
+      "id": "N06",
+      "question": "How many collisions with human chemists did the mobile robot log during the study?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "lab-1-1",
+          "lab-3-2",
+          "lab-2-4"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "lab-3-2",
+          "lab-2-4",
+          "lab-1-4"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "N07",
+      "question": "How many physical qubits does Google’s Willow chip have?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "carbon-15-3",
+          "carbon-15-4",
+          "carbon-5-2"
+        ],
+        "pass": false
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "carbon-15-3",
+          "carbon-5-2",
+          "carbon-3-8"
+        ],
+        "pass": false
+      }
+    },
+    {
+      "id": "N08",
+      "question": "Where on Mars did the Perseverance rover land?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "hci-6-0",
+          "machine-6-3",
+          "quadrant-8-3"
+        ],
+        "pass": false
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "hci-6-0",
+          "machine-6-3",
+          "quadrant-8-3"
+        ],
+        "pass": false
+      }
+    },
+    {
+      "id": "N09",
+      "question": "What is the half-life of carbon-14?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "carbon-15-4",
+          "carbon-1-6",
+          "machine-16-7"
+        ],
+        "pass": true
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "carbon-15-4",
+          "carbon-1-6",
+          "carbon-12-2"
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": "N10",
+      "question": "Who won the women’s singles title at Wimbledon in 2024?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "render-3-2",
+          "racas-8-8",
+          "machine-19-6"
+        ],
+        "pass": false
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "racas-8-8",
+          "render-3-2",
+          "racas-9-1"
+        ],
+        "pass": false
+      }
+    },
+    {
+      "id": "N11",
+      "question": "How often does the Old Faithful geyser erupt at Yellowstone?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "labs-4-3",
+          "creative-4-7",
+          "racas-5-1"
+        ],
+        "pass": false
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "labs-4-3",
+          "creative-4-7",
+          "racas-5-1"
+        ],
+        "pass": false
+      }
+    },
+    {
+      "id": "N12",
+      "question": "Which Canadian province produces the most maple syrup?",
+      "file": null,
+      "pages": [],
+      "bm25": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "ego-10-0",
+          "ego-9-1",
+          "machine-13-4"
+        ],
+        "pass": false
+      },
+      "context": {
+        "paperRank": 0,
+        "pageRank": 0,
+        "returned": [
+          "ego-10-0",
+          "ego-9-1",
+          "machine-13-4"
+        ],
+        "pass": false
+      }
+    }
+  ]
+}
