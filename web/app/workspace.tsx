@@ -103,7 +103,8 @@ export default function Workspace({ initial }: { initial: Answer }) {
         );
       const next = (await r.json()) as Answer;
       if (!controller.signal.aborted) {
-        const citation = next.response.state === "answered" ? next.response.claims[0] : null;
+        const citation =
+          "claims" in next.response && next.response.state !== "example" ? next.response.claims[0] : null;
         setChosen(
           citation
             ? Math.max(
@@ -268,7 +269,15 @@ export default function Workspace({ initial }: { initial: Answer }) {
                     </p>
                   )}
                   <div className="split">
-                    <h2>{claims.length ? "Answer" : blocked ? "Insufficient evidence" : "Search results"}</h2>
+                    <h2>
+                      {response.state === "excerpt"
+                        ? "Source excerpt"
+                        : claims.length
+                          ? "Answer"
+                          : blocked
+                            ? "Insufficient evidence"
+                            : "Search results"}
+                    </h2>
                     {claims.length > 0 && (
                       <span className="badge">
                         {response.state === "example" ? (
@@ -279,7 +288,7 @@ export default function Workspace({ initial }: { initial: Answer }) {
                         ) : (
                           <>
                             <Sparkles />
-                            AI answer
+                            {response.state === "excerpt" ? "Selected by AI" : "AI answer"}
                           </>
                         )}
                       </span>
@@ -291,7 +300,7 @@ export default function Workspace({ initial }: { initial: Answer }) {
                         const rank = hits.findIndex((h) => h.id === c.id);
                         return (
                           <span key={i}>
-                            {c.text}{" "}
+                            {response.state === "excerpt" ? "“" + c.text + "”" : c.text}{" "}
                             <button
                               className="cite"
                               onClick={() => inspect(rank, c.quote)}
@@ -305,6 +314,11 @@ export default function Workspace({ initial }: { initial: Answer }) {
                     </div>
                   ) : (
                     <p className="prose">{"claims" in response ? null : notices[response.state]}</p>
+                  )}
+                  {response.state === "excerpt" && (
+                    <p className="small">
+                      The generated wording failed validation. This quotation comes directly from the paper.
+                    </p>
                   )}
                   {response.state === "answered" && (
                     <p className="small">
@@ -367,7 +381,7 @@ export default function Workspace({ initial }: { initial: Answer }) {
                     {data.time > 0 && (
                       <p>
                         Server ranking took {data.time} ms.
-                        {response.state === "answered" &&
+                        {"model" in response &&
                           " " +
                             response.model +
                             " took " +

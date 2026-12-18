@@ -254,7 +254,7 @@ test("the flat retry requires one existing source or an explicit refusal", async
     [{ answer: "", source: "NONE" }, "abstained"],
     [{ answer: "Fabricated", source: "E8" }, "invalid"],
     [{ answer: "Unsupported", source: "NONE" }, "invalid"],
-    [{ answer: "Click https://example.org", source: "E1" }, "invalid"],
+    [{ answer: "Click https://example.org", source: "E1" }, "excerpt"],
     [{ answer: first.text, source: "E1", quote: "tampered" }, "invalid"],
   ]) {
     const one = fixture({ completion: "bad" });
@@ -268,4 +268,18 @@ test("the flat retry requires one existing source or an explicit refusal", async
     assert.deepEqual(payload.response_format.json_schema.schema.properties.source.enum, ["E1", "E2", "NONE"]);
     assert.equal(two.calls.length, 2);
   }
+});
+
+test("a quoted fallback contains only the indexed text, never rejected model wording", async () => {
+  const one = fixture({ completion: "bad" });
+  const two = fixture({
+    completion: JSON.stringify({ answer: "**Untrusted generated text**", source: "E2" }),
+  });
+  const result = await synthesize(question, passages, {
+    getToken: one.deps.getToken,
+    fetchImpl: (url, opts) => (one.calls.length < 2 ? one : two).deps.fetchImpl(url, opts),
+  });
+  assert.equal(result.state, "excerpt");
+  assert.deepEqual(result.claims, [{ id: passages[1].id, text: passages[1].text, quote: passages[1].text }]);
+  assert.ok(!JSON.stringify(result).includes("Untrusted"));
 });
