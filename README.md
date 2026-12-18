@@ -12,7 +12,7 @@ Ask **What was the underwater robot used in the RACAS experiments called?** Clic
 
 - **Search only** ranks passages without calling a model. Each result opens the page with the passage highlighted.
 - **Ask AI** sends the question and retrieved text to NVIDIA via Vercel AI Gateway. Use public information only. Inputs may be logged. The model selects excerpt IDs, and the server inserts the source text. This prevents invented quotations. A real excerpt can still be misinterpreted.
-- **Worked examples** pair prepared answers with retrieved passages. They stay usable if the free model is unavailable. The [gateway client](web/lib/model.ts) checks both token prices before generation and has no paid fallback.
+- **Worked examples** pair prepared answers with retrieved passages. They stay usable if the free model is unavailable. The [gateway client](web/lib/model.ts) checks both token prices before each attempt and has no paid fallback. A malformed answer gets one retry. A refusal is final.
 
 ## Does the right page surface?
 

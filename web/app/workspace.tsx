@@ -368,7 +368,11 @@ export default function Workspace({ initial }: { initial: Answer }) {
                       <p>
                         Server ranking took {data.time} ms.
                         {response.state === "answered" &&
-                          " " + response.model + " took " + response.latencyMs + " ms for completion."}
+                          " " +
+                            response.model +
+                            " took " +
+                            response.latencyMs +
+                            " ms including price checks and any retry."}
                       </p>
                     )}
                     <a href="#evaluation">

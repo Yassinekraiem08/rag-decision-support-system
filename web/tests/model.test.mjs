@@ -57,6 +57,7 @@ test("claims cite exact spans on the specified pages, ignoring only whitespace",
   const payload = await calls[1].json();
   const format = payload.response_format.json_schema;
   assert.equal(format.strict, true);
+  assert.equal(format.schema.properties.claims.maxItems, 3);
   assert.deepEqual(format.schema.properties.claims.items.properties.id.enum, ["E1", "E2"]);
   assert.equal(payload.model, model);
   assert.equal(payload.tools, undefined);
@@ -218,4 +219,32 @@ test("a PDF footnote URL cannot erase the surrounding evidence or join unrelated
     ["A modified limb", "and an underwater robot."],
   );
   assert.ok(spans.every((s) => text.includes(s.text)));
+});
+
+test("an invalid answer gets one fresh, fully validated attempt after another price check", async () => {
+  const one = fixture({ completion: '{"claims":[{"id":"E9","text":"Wrong reference"}]}' });
+  const two = fixture();
+  const result = await synthesize(question, passages, {
+    getToken: one.deps.getToken,
+    fetchImpl: (url, opts) => (one.calls.length < 2 ? one : two).deps.fetchImpl(url, opts),
+  });
+  assert.equal(result.state, "answered");
+  assert.equal(result.claims[0].quote, "First, a red light stops the robot.");
+  assert.equal(two.calls.length, 2);
+  const payload = await two.calls[1].json();
+  assert.ok(!JSON.stringify(payload).includes("Wrong reference"));
+});
+
+test("do not retry a refusal or accept a price change on retry", async () => {
+  const refusal = fixture({ completion: '{"claims":[]}' });
+  assert.equal((await synthesize(question, passages, refusal.deps)).state, "abstained");
+  assert.equal(refusal.calls.length, 2);
+  const bad = fixture({ completion: "bad" });
+  const priced = fixture({ models: [{ id: model, pricing: { input: 0, output: "0.01" } }] });
+  const result = await synthesize(question, passages, {
+    getToken: bad.deps.getToken,
+    fetchImpl: (url, opts) => (bad.calls.length < 2 ? bad : priced).deps.fetchImpl(url, opts),
+  });
+  assert.equal(result.state, "unavailable");
+  assert.equal(priced.calls.length, 1);
 });
