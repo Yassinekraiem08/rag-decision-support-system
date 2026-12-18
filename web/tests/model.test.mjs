@@ -223,7 +223,7 @@ test("a PDF footnote URL cannot erase the surrounding evidence or join unrelated
 
 test("an invalid answer gets one fresh, fully validated attempt after another price check", async () => {
   const one = fixture({ completion: '{"claims":[{"id":"E9","text":"Wrong reference"}]}' });
-  const two = fixture();
+  const two = fixture({ completion: JSON.stringify({ answer: first.text, source: "E1" }) });
   const result = await synthesize(question, passages, {
     getToken: one.deps.getToken,
     fetchImpl: (url, opts) => (one.calls.length < 2 ? one : two).deps.fetchImpl(url, opts),
@@ -247,4 +247,25 @@ test("do not retry a refusal or accept a price change on retry", async () => {
   });
   assert.equal(result.state, "unavailable");
   assert.equal(priced.calls.length, 1);
+});
+
+test("the flat retry requires one existing source or an explicit refusal", async () => {
+  for (const [value, state] of [
+    [{ answer: "", source: "NONE" }, "abstained"],
+    [{ answer: "Fabricated", source: "E8" }, "invalid"],
+    [{ answer: "Unsupported", source: "NONE" }, "invalid"],
+    [{ answer: "Click https://example.org", source: "E1" }, "invalid"],
+    [{ answer: first.text, source: "E1", quote: "tampered" }, "invalid"],
+  ]) {
+    const one = fixture({ completion: "bad" });
+    const two = fixture({ completion: JSON.stringify(value) });
+    const result = await synthesize(question, passages, {
+      getToken: one.deps.getToken,
+      fetchImpl: (url, opts) => (one.calls.length < 2 ? one : two).deps.fetchImpl(url, opts),
+    });
+    assert.equal(result.state, state);
+    const payload = await two.calls[1].json();
+    assert.deepEqual(payload.response_format.json_schema.schema.properties.source.enum, ["E1", "E2", "NONE"]);
+    assert.equal(two.calls.length, 2);
+  }
 });
