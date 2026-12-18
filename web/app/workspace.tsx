@@ -49,6 +49,7 @@ export default function Workspace({ initial }: { initial: Answer }) {
   const [draft, setDraft] = useState(initial.question);
   const [data, setData] = useState(initial);
   const [scope, setScope] = useState<string>();
+  const [selectedQuote, setQuote] = useState<string>();
   const [chosen, setChosen] = useState(0);
   const [active, setActive] = useState<Paper>();
   const [pending, setPending] = useState("");
@@ -102,7 +103,16 @@ export default function Workspace({ initial }: { initial: Answer }) {
         );
       const next = (await r.json()) as Answer;
       if (!controller.signal.aborted) {
-        setChosen(0);
+        const citation = next.response.state === "answered" ? next.response.claims[0] : null;
+        setChosen(
+          citation
+            ? Math.max(
+                0,
+                next.hits.findIndex((h) => h.id === citation.id),
+              )
+            : 0,
+        );
+        setQuote(citation?.quote);
         setData(next);
         refresh((v) => v + 1);
       }
@@ -117,7 +127,8 @@ export default function Workspace({ initial }: { initial: Answer }) {
       if (ongoing.current === controller) setPending("");
     }
   }
-  function inspect(i: number) {
+  function inspect(i: number, quote?: string) {
+    setQuote(quote);
     setChosen(i);
     refresh((v) => v + 1);
     if (window.matchMedia("(max-width: 850px)").matches) reader.current?.scrollIntoView({ block: "start" });
@@ -283,7 +294,7 @@ export default function Workspace({ initial }: { initial: Answer }) {
                             {c.text}{" "}
                             <button
                               className="cite"
-                              onClick={() => inspect(rank)}
+                              onClick={() => inspect(rank, c.quote)}
                               aria-label={"See source " + (rank + 1)}
                             >
                               {rank + 1}
@@ -298,7 +309,7 @@ export default function Workspace({ initial }: { initial: Answer }) {
                   {response.state === "answered" && (
                     <p className="small">
                       <Check />
-                      Quotes matched the text. Check the claims against the page.
+                      Citations link to exact excerpts. Check the claims against the page.
                     </p>
                   )}
                   {response.state === "example" && (
@@ -326,7 +337,14 @@ export default function Workspace({ initial }: { initial: Answer }) {
                             <strong>
                               {smallTitle(byKey(h.key))} <span>· p. {h.page}</span>
                             </strong>
-                            <span>{excerpt(h.text, claims.find((c) => c.id === h.id)?.quote)}</span>
+                            <span>
+                              {excerpt(
+                                h.text,
+                                i === chosen && selectedQuote
+                                  ? selectedQuote
+                                  : claims.find((c) => c.id === h.id)?.quote,
+                              )}
+                            </span>
                           </span>
                           <ChevronRight />
                         </button>

@@ -10,7 +10,7 @@ def precision_at_k(retrieved, expected_sources):
     for _, filename, _ in retrieved:
         if filename in expected_sources:
             hits += 1
-    return hits / len(retrieved)
+    return hits / len(retrieved) if retrieved else 0.0
 
 
 def run_evaluation():
@@ -30,7 +30,7 @@ def run_evaluation():
         precision = precision_at_k(retrieved, expected)
         total_precision += precision
 
-        answer = generate_answer(question, retrieved)
+        answer = generate_answer(question, retrieved) if retrieved else "No passages found."
 
         print("=" * 80)
         print("QUESTION:", question)

@@ -8,6 +8,8 @@ def clean_text(text: str) -> str:
 
 
 def chunk_text(text: str, chunk_size: int = 400, overlap: int = 80):
+    if not 0 <= overlap < chunk_size:
+        raise ValueError("Overlap must be nonnegative and smaller than the chunk size.")
     text = clean_text(text)
 
     words = text.split()
@@ -21,6 +23,8 @@ def chunk_text(text: str, chunk_size: int = 400, overlap: int = 80):
         chunk = " ".join(chunk_words)
         chunks.append(chunk)
 
+        if end >= len(words):
+            break
         start += chunk_size - overlap
 
     return chunks

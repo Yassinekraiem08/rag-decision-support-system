@@ -1,83 +1,79 @@
-# When should a document assistant say “I don’t know”?
+# Margin · Search research papers with citations
 
-I built a retrieval-augmented question answering system for PDFs and text files. A similarity threshold lets it decline questions when the evidence looks weak. In a 50-question test, that threshold blocked seven questions the collection couldn’t answer. It also blocked nine that it could.
+[Ask a question](https://margin-papers.vercel.app/) · [Browse 12 papers](https://margin-papers.vercel.app/#papers) · [Inspect the 48 questions](https://margin-papers.vercel.app/#evaluation) · [Run locally](#run-locally)
 
-[Evaluation findings](FINDINGS.md) · [Reranking study](TECHNICAL_NOTE.md) · [Streamlit UI](demo/chat_demo.py) · [API routes](app/api/routes.py)
+Finding the right paper was the easy part. On 36 answerable questions, both search methods put the right paper first every time. The best-ranked passage came from a labeled page only 26 times. I built Margin so you can see that gap and check each answer against the original PDF.
 
-**Stack** · Python · FastAPI · PostgreSQL with pgvector · OpenAI embeddings and chat models · Streamlit
+[![Margin shows three robot platforms, numbered citations and the highlighted page from the RACAS paper](web/docs/margin.webp)](https://margin-papers.vercel.app/)
 
-## What the experiments show
+## Try it
 
-The March 2026 evaluation used a mix of AI and robotics papers and literary texts. Each row describes a separate experiment. A source hit means at least one expected filename appeared among the first three chunks. Answer quality needs a separate review.
+Ask **What was the underwater robot used in the RACAS experiments called?** Click the citation to see the vehicle in Figure 2. Then try **Outside the collection** to see when the system declines to answer.
 
-| Experiment | Result |
-| --- | --- |
-| [Retrieval](FINDINGS.md#retrieval) | 25 of 40 answerable questions had a source hit. |
-| [Refusal threshold](FINDINGS.md#refusal-threshold) | The threshold blocked 7 of 10 unanswerable questions and 9 of 40 answerable ones. |
-| [Multi-document search](FINDINGS.md#multi-document-search) | Both strategies found an expected source in the top three for 14 of 24 questions. |
-| [LLM reranking](TECHNICAL_NOTE.md) | Reranking surfaced one additional expected source across 25 questions. Scoring took 966 ms per question on average. |
+- **Search only** ranks passages without calling a model. Each result opens the page with the passage highlighted.
+- **Ask AI** sends the question and retrieved text to NVIDIA via Vercel AI Gateway. Use public information only. Inputs may be logged. The model selects excerpt IDs, and the server inserts the source text. This prevents invented quotations. A real excerpt can still be misinterpreted.
+- **Worked examples** pair prepared answers with retrieved passages. They stay usable if the free model is unavailable. The [gateway client](web/lib/model.ts) checks both token prices before generation and has no paid fallback.
 
-## How a question moves through the API
+## Does the right page surface?
 
-1. `POST /ingest` splits a PDF or text file into chunks and stores their embeddings in PostgreSQL.
-2. `POST /query` combines vector similarity and keyword matches to retrieve six candidate chunks from technical documents. An LLM scores the candidates in parallel and the API keeps three.
-3. A separate check compares the highest raw cosine similarity to 0.43. The API declines questions below this threshold.
-4. For questions that pass, the API generates a cited answer, checks it against the passages and returns the sources, verification verdict and a confidence score.
+The [indexer](web/scripts/build-index.mjs) extracts 879 passages from 147 pages of [12 papers](web/lib/papers.json) on AI and robotics. Each passage stays on one page and retains the positions of its lines. The [ranker](web/lib/search.ts) starts with BM25, adds title and phrase matches, weights query coverage and takes at most one passage per page.
 
-The [streaming route](app/api/routes.py) skips the technical document filter, refusal check and verification. The [two-pass retrieval experiment](evaluation/scripts/benchmark_multi_doc.py) runs separately from both routes.
+I compared both methods on the same [synthetic questions](evaluation/datasets/paper_search.json). Each paper has three answerable questions. The 12 negatives include six questions about missing details in related topics and six outside the collection.
+
+| Check | Plain BM25 | Margin |
+| --- | ---: | ---: |
+| Expected paper first | 36/36 | 36/36 |
+| Labeled page first | 26/36 | 26/36 |
+| Labeled page in the first three results | 30/36 | 31/36 |
+| Labeled page in the first three and allowed through the gate | 28/36 | 29/36 |
+| Unsupported questions blocked | 8/12 | 8/12 |
+| Answerable questions blocked by mistake | 2/36 | 2/36 |
+
+The extra ranking rules recovered one more labeled page overall. The gate checks term coverage and how distinctive the matches are. It let four unsupported questions through, including one about the age of workshop participants. Passing the gate only permits generation. The model can still decline.
+
+These are single-document retrieval results. The labels can miss alternative pages, and the sample is too small to claim a general improvement. [Every row](web/lib/results.json) includes the returned passage IDs and gate decision. The evaluation stops before generation, so it cannot establish answer accuracy.
+
+## Python API
+
+The public site runs a fixed collection in Next.js and TypeScript. The [FastAPI service](app/api/routes.py) supports your own PDFs and text files with PostgreSQL, pgvector and OpenAI. It runs separately. The [March 2026 study](FINDINGS.md) and [reranking experiment](TECHNICAL_NOTE.md) cover an earlier version of this pipeline on different data.
+
+1. Ingestion embeds chunks before replacing a document in one transaction. A failed replacement leaves the previous version intact.
+2. Both query routes search technical documents. Each candidate must reach 0.43 raw cosine similarity before any keyword boost. The service reranks up to six candidates in parallel and keeps three.
+3. An answer needs valid passage numbers and a supported verdict from the verifier. The streaming route buffers the draft until verification finishes. Confidence is a heuristic.
 
 ## Run locally
 
-Use a fresh PostgreSQL database with pgvector available and permission to enable the extension. Indexing and querying send content to the OpenAI API and may incur charges. The short example below uses just one [sample document](sample_doc.txt).
+For the demo, use Node.js 24 from a full checkout. The first build renders page previews. Search, the examples and the [evaluation replay](web/scripts/evaluate.mjs) need no API key. Live generation requires a Vercel identity and an available zero-price model.
 
 ```bash
-git clone https://github.com/Yassinekraiem08/rag-decision-support-system
-cd rag-decision-support-system
-python3 -m venv .venv
+cd web
+npm ci
+npm test
+npm run evaluate -- --check
+npm run dev
+```
+
+For the API, start from the repository root with Python 3.12. The tests use simulated provider responses. Set `RAG_TEST_DATABASE_URL` to a disposable PostgreSQL database with pgvector to run the four [database tests](tests/test_postgres.py) locally. [CI](.github/workflows/evaluation.yml) runs them automatically.
+
+```bash
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 ```
 
-Set these variables in your environment or a local `.env` file. The database expects 1,536-dimensional embeddings.
-
-```dotenv
-OPENAI_API_KEY=your-key
-DATABASE_URL=postgresql://user:password@localhost:5432/rag
-EMBEDDING_MODEL=text-embedding-3-small
-LLM_MODEL=gpt-4.1-mini
-```
-
-Create the tables and start the API. Avoid `init_db.py` on an existing database because it drops tables.
+To use the API, set `OPENAI_API_KEY` and `DATABASE_URL` in a local `.env` file. Use a fresh PostgreSQL database with permission to enable pgvector. The default embedding model is `text-embedding-3-small` with 1,536 dimensions. Indexing and querying send content to OpenAI and may incur charges.
 
 ```bash
 python scripts/migrate_add_domain.py
 python -m uvicorn app.main:app --reload
 ```
 
-In another terminal, run these commands from the repository root.
+In a second terminal, try the [sample document](sample_doc.txt) or open [Swagger UI](http://127.0.0.1:8000/docs).
 
 ```bash
 curl -fsS -F 'file=@sample_doc.txt' http://127.0.0.1:8000/ingest
 curl -fsS http://127.0.0.1:8000/query \
   -H 'Content-Type: application/json' \
   -d '{"question":"Why does a retrieval system split documents into chunks?"}'
-```
-
-Compare the answer with `retrieved_chunks` and check whether the cited text supports it. You can also open the [API docs](http://127.0.0.1:8000/docs) or run `.venv/bin/streamlit run demo/chat_demo.py`.
-
-For the full collection, use a separate empty database, run the migration and then run `python ingest_folder.py`. The [importer](ingest_folder.py) skips the folder if the database already has documents.
-
-## Evaluation scripts
-
-The [ablation planner](evaluation/pipelines/ablation_studies.py) lists configurations without measuring them. For observed reranking results, see the [25-question experiment](TECHNICAL_NOTE.md).
-
-The evaluation uses expected filenames tied to the original corpus. Update the labels before scoring a different collection. The [findings](FINDINGS.md) explain how to interpret the scripts' historical metrics.
-
-```bash
-python evaluation/scripts/run_failure_analysis.py
-python evaluation/scripts/confidence_calibration.py
-python evaluation/scripts/reranker_ablation.py
-python evaluation/scripts/corpus_contamination_analysis.py
-python evaluation/scripts/domain_filter_benchmark.py
-python evaluation/scripts/benchmark_multi_doc.py
 ```

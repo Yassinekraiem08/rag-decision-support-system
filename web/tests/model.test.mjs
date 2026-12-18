@@ -9,8 +9,8 @@ const passages = [
   { id: "lab-1-2", title: "Robot motion", page: 1, text: "First, a red light\n  stops the robot." },
   { id: "lab-2-1", title: "Robot motion", page: 2, text: "A green light allows motion." },
 ];
-const first = { text: "Red makes the robot stop.", id: "lab-1-2", quote: "a red light stops the robot" };
-const second = { text: "Green permits motion.", id: "lab-2-1", quote: "green light allows motion" };
+const first = { text: "Red makes the robot stop.", id: "E1" };
+const second = { text: "Green permits motion.", id: "E2" };
 
 // Every request, including the price lookup, goes through this local fixture.
 function fixture({
@@ -35,10 +35,17 @@ function fixture({
 
 test("claims cite exact spans on the specified pages, ignoring only whitespace", async () => {
   const { calls, deps } = fixture({
-    completion: JSON.stringify({ claims: [{ ...first, quote: "a red  light stops the robot" }, second] }),
+    completion: JSON.stringify({ claims: [first, second] }),
   });
   const { latencyMs, ...result } = await synthesize(question, passages, deps);
-  assert.deepEqual(result, { state: "answered", claims: [first, second], model });
+  assert.deepEqual(result, {
+    state: "answered",
+    claims: [
+      { text: first.text, id: "lab-1-2", quote: "First, a red light stops the robot." },
+      { text: second.text, id: "lab-2-1", quote: "A green light allows motion." },
+    ],
+    model,
+  });
   assert.ok(Number.isInteger(latencyMs) && latencyMs >= 0);
   assert.deepEqual(
     calls.map((c) => c.url),
@@ -50,10 +57,7 @@ test("claims cite exact spans on the specified pages, ignoring only whitespace",
   const payload = await calls[1].json();
   const format = payload.response_format.json_schema;
   assert.equal(format.strict, true);
-  assert.deepEqual(
-    format.schema.properties.claims.items.properties.id.enum,
-    passages.map((p) => p.id),
-  );
+  assert.deepEqual(format.schema.properties.claims.items.properties.id.enum, ["E1", "E2"]);
   assert.equal(payload.model, model);
   assert.equal(payload.tools, undefined);
   assert.ok(!JSON.stringify(payload).includes(identity));
@@ -73,13 +77,13 @@ test("untrusted questions and passage text cannot set roles, model, or extra pay
   assert.ok(!messages[0].content.includes(input));
   assert.deepEqual(JSON.parse(messages[1].content), {
     question: input,
-    passages: [{ ...passages[0], text: input }],
+    passages: [{ title: "Robot motion", page: 1, spans: [{ id: "E1", text: input }] }],
   });
 });
 
 test("an invalid claim rejects the whole answer, including the valid first claim", async () => {
   for (const bad of [
-    { id: first.id },
+    { id: passages[0].id },
     { id: "other" },
     { quote: "Green light allows motion" },
     { quote: "green light" },
@@ -189,4 +193,29 @@ test("cancelling a stalled provider request ends the operation without a fallbac
   const result = await synthesize(question, passages, { ...deps, fetchImpl, signal: controller.signal });
   assert.deepEqual(result, { state: "unavailable" });
   assert.equal(calls.length, 1);
+});
+
+test("the model can select multiple spans, but only the server can supply their text", async () => {
+  const sentence = "The team used an underwater remotely operated vehicle (BlueRobotics BlueROV2 ).";
+  const p = { ...passages[0], text: "The first sentence gives background. " + sentence };
+  const { deps } = fixture({ completion: JSON.stringify({ claims: [second] }) });
+  const result = await synthesize("What was the vehicle?", [p], deps);
+  assert.equal(result.state, "answered");
+  assert.equal(result.claims[0].id, p.id);
+  assert.equal(result.claims[0].quote, sentence);
+  const override = fixture({ completion: JSON.stringify({ claims: [{ ...second, quote: "invented" }] }) });
+  assert.equal((await synthesize("What was the vehicle?", [p], override.deps)).state, "invalid");
+});
+
+test("a PDF footnote URL cannot erase the surrounding evidence or join unrelated fragments", async () => {
+  const text = "A modified limb https://example.org/test and an underwater robot.";
+  const { deps, calls } = fixture({ completion: '{"claims":[]}' });
+  await synthesize(question, [{ ...passages[0], text }], deps);
+  const payload = await calls[1].json();
+  const { spans } = JSON.parse(payload.messages[1].content).passages[0];
+  assert.deepEqual(
+    spans.map((s) => s.text),
+    ["A modified limb", "and an underwater robot."],
+  );
+  assert.ok(spans.every((s) => text.includes(s.text)));
 });
